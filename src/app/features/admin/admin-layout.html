@@ -1,0 +1,77 @@
+<div class="sidebar-overlay" [class.open]="sidebarOpen()" (click)="sidebarOpen.set(false)"></div>
+<div class="app dashboard-shell admin-shell">
+  <aside class="sidebar" id="side" [class.open]="sidebarOpen()">
+    <div class="sidebar-header">
+      <img src="/imagenes/logo_kaffa.jpg" alt="KAFFA" class="sidebar-logo" />
+      <div class="sidebar-header-text">
+        <span class="sidebar-title">KAFFA Admin</span>
+        <span class="sidebar-subtitle">Panel de Control</span>
+      </div>
+    </div>
+    <div class="sidebar-body">
+      <nav class="sidebar-links">
+        <a class="sidebar-link" routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="setTitle('Dashboard')"><i class="fa-solid fa-house"></i> Inicio</a>
+        <a class="sidebar-link" routerLink="/admin/pedidos" routerLinkActive="active" (click)="setTitle('Pedidos')"><i class="fa-solid fa-clipboard-list"></i> Pedidos</a>
+        <a class="sidebar-link" routerLink="/admin/productos" routerLinkActive="active" (click)="setTitle('Productos')"><i class="fa-solid fa-mug-hot"></i> Productos</a>
+        <a class="sidebar-link" routerLink="/admin/usuarios" routerLinkActive="active" (click)="setTitle('Usuarios')"><i class="fa-solid fa-users"></i> Usuarios</a>
+        <a class="sidebar-link" routerLink="/admin/inventario" routerLinkActive="active" (click)="setTitle('Inventario')"><i class="fa-solid fa-boxes-stacked"></i> Inventario</a>
+        <a class="sidebar-link" routerLink="/admin/reportes" routerLinkActive="active" (click)="setTitle('Reportes')"><i class="fa-solid fa-chart-simple"></i> Reportes</a>
+      </nav>
+      <div class="sidebar-divider"></div>
+      <nav class="sidebar-auth">
+        <a class="sidebar-link" (click)="auth.logout()" style="cursor:pointer"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="sidebar-toggle" type="button" (click)="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+      <h1 class="page-title">{{ title }}</h1>
+      <div class="topbar-right">
+        <div class="profile-wrap">
+          <button class="theme-toggle" type="button" (click)="theme.toggle()" title="Tema">
+            <i class="fa-solid" [class.fa-moon]="theme.theme()==='light'" [class.fa-sun]="theme.theme()==='dark'"></i>
+          </button>
+          <div class="profile-trigger" (click)="profileOpen.set(!profileOpen())">
+            <img [src]="avatar" class="profile-avatar" alt="avatar" />
+            <div class="profile-info">
+              <div class="profile-name">{{ nombre }}</div>
+              <div class="profile-role">Administrador</div>
+            </div>
+            <div class="profile-dropdown" [class.show]="profileOpen()">
+              <div class="dropdown-item" (click)="profileModal.set(true); profileOpen.set(false)"><i class="fa-solid fa-user-pen"></i> Editar Perfil</div>
+              <div class="dropdown-item logout" (click)="auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Salir</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+    <div class="content">
+      <router-outlet />
+    </div>
+  </div>
+</div>
+
+@if (profileModal()) {
+  <div class="modal-overlay open" (click)="profileModal.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="profileModal.set(false)">&times;</button>
+      <h2><i class="fa-solid fa-user-gear"></i> Mi Perfil</h2>
+      <div style="text-align:center;margin-bottom:14px">
+        <img [src]="avatar" class="profile-modal-avatar" alt="preview" />
+        <br />
+        <label class="btn-icon" style="margin-top:6px;cursor:pointer">
+          <i class="fa-solid fa-camera"></i> Cambiar Foto
+          <input type="file" accept="image/*" hidden (change)="onAvatar($event)" />
+        </label>
+      </div>
+      <div class="form-group"><label>Nombre</label><input [(ngModel)]="nombre" name="nombre" /></div>
+      <div class="form-group"><label>Correo</label><input [(ngModel)]="email" name="email" /></div>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" (click)="profileModal.set(false)">Cancelar</button>
+        <button class="btn-primary" type="button" (click)="saveProfile()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}

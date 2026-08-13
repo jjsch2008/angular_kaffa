@@ -1,0 +1,104 @@
+@if (msg()) {
+  <p style="padding:10px 14px;background:var(--bg-card);border-radius:8px;margin-bottom:12px">{{ msg() }}</p>
+}
+@if (usingStatic()) {
+  <p style="font-size:13px;opacity:.75;margin-bottom:12px">
+    Mostrando catálogo de demostración. Conecta productos en el backend para pedidos reales.
+  </p>
+}
+
+<div class="grid-products">
+  @for (p of productos(); track p.id) {
+    <div class="product-card" (click)="openProduct(p)" style="cursor:pointer">
+      <img [src]="imageOf(p)" [alt]="p.nombre" />
+      <h3>{{ p.nombre }}</h3>
+      <p class="product-price">{{ priceOf(p) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+      <button class="btn" type="button" style="margin-top:5px" (click)="openProduct(p); $event.stopPropagation()">Ver</button>
+    </div>
+  }
+</div>
+
+<!-- Modal producto -->
+@if (productModal() && current) {
+  <div class="modal-overlay" style="display:flex" (click)="productModal.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="productModal.set(false)">&times;</button>
+      <img [src]="imageOf(current)" style="width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px" [alt]="current.nombre" />
+      <h2>{{ current.nombre }}</h2>
+      <p style="color:var(--primary);font-weight:700;font-size:1.2rem">{{ priceOf(current) | currency:'COP':'symbol-narrow':'1.0-0' }}</p>
+      <div style="display:flex;gap:10px;margin:15px 0;align-items:center;justify-content:center">
+        <button class="btn-icon" type="button" (click)="qty = qty > 1 ? qty - 1 : 1"><i class="fa-solid fa-minus"></i></button>
+        <span style="font-weight:700;font-size:1.2rem">{{ qty }}</span>
+        <button class="btn-icon" type="button" (click)="qty = qty + 1"><i class="fa-solid fa-plus"></i></button>
+      </div>
+      <textarea [(ngModel)]="notes" name="notes" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;font-family:inherit" placeholder="Notas (ej. sin azúcar)"></textarea>
+      <button class="btn-primary" type="button" (click)="addToCart()" style="margin-top:15px;width:100%;justify-content:center">
+        <i class="fa-solid fa-cart-plus"></i> Agregar al Carrito
+      </button>
+    </div>
+  </div>
+}
+
+<!-- Modal carrito -->
+@if (cart.openCart()) {
+  <div class="modal-overlay" style="display:flex" (click)="cart.openCart.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="cart.openCart.set(false)">&times;</button>
+      <h2><i class="fa-solid fa-cart-shopping"></i> Tu Carrito</h2>
+      <div style="max-height:250px;overflow-y:auto;margin-bottom:15px">
+        @for (i of cart.items(); track i.key) {
+          <div class="cart-item" style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+            <div>
+              <b>{{ i.nombre }}</b> x{{ i.qty }}
+              @if (i.note) { <br /><small>{{ i.note }}</small> }
+            </div>
+            <div style="text-align:right">
+              {{ i.precio * i.qty | currency:'COP':'symbol-narrow':'1.0-0' }}
+              <i class="fa-solid fa-trash" style="color:red;cursor:pointer;margin-left:8px" (click)="cart.remove(i.key)"></i>
+            </div>
+          </div>
+        } @empty {
+          <p style="text-align:center">Vacío</p>
+        }
+      </div>
+      <h3 style="text-align:right">Total: <span style="color:var(--primary)">{{ cart.total() | currency:'COP':'symbol-narrow':'1.0-0' }}</span></h3>
+      <button class="btn-primary" type="button" (click)="openPayment()" style="margin-top:15px;width:100%;justify-content:center;background:var(--success,#27ae60)">
+        <i class="fa-solid fa-check"></i> Confirmar Compra
+      </button>
+    </div>
+  </div>
+}
+
+<!-- Modal pago -->
+@if (cart.openPayment()) {
+  <div class="modal-overlay" style="display:flex" (click)="cart.openPayment.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="cart.openPayment.set(false)">&times;</button>
+      <h2><i class="fa-solid fa-credit-card"></i> Método de Pago</h2>
+      <div class="payment-options">
+        <div class="payment-opt" [class.selected]="paymentMethod==='cash'" (click)="setPayment('cash')">
+          <i class="fa-solid fa-money-bill"></i> Efectivo
+        </div>
+        <div class="payment-opt" [class.selected]="paymentMethod==='transfer'" (click)="setPayment('transfer')">
+          <i class="fa-solid fa-mobile-screen"></i> Transferencia
+        </div>
+      </div>
+      @if (paymentMethod === 'transfer') {
+        <div style="margin-top:10px;border-top:1px solid var(--border);padding-top:10px">
+          <p style="font-size:13px"><b>Nequi/Daviplata:</b> 300 123 4567</p>
+          <div class="upload-box" style="cursor:pointer;text-align:center;padding:16px;border:1px dashed var(--border);border-radius:8px" (click)="proofInput.click()">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size:24px;color:var(--text-muted)"></i>
+            <p style="font-size:12px;margin:5px 0 0;color:var(--text-muted)">Subir Comprobante</p>
+            <input #proofInput type="file" hidden accept="image/*" (change)="handleProof($event)" />
+          </div>
+          @if (proofBase64) {
+            <img [src]="proofBase64" class="preview-img" style="max-width:100%;margin-top:8px;border-radius:8px" alt="comprobante" />
+          }
+        </div>
+      }
+      <button class="btn-primary" type="button" [disabled]="loading()" (click)="finalize()" style="margin-top:20px;width:100%;justify-content:center">
+        <i class="fa-solid fa-check"></i> {{ loading() ? 'Enviando...' : 'Finalizar Pedido' }}
+      </button>
+    </div>
+  </div>
+}

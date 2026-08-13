@@ -1,0 +1,63 @@
+<nav class="navbar" id="main-navbar">
+  <div class="navbar-left">
+    <button class="navbar-toggle" type="button" (click)="toggleMenu()" [class.active]="menuOpen()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+    <a routerLink="/" class="navbar-brand" (click)="closeMenu()">
+      <img class="navbar-logo-img" src="/imagenes/logo_kaffa.jpg" alt="KAFFA logo" />
+      <span class="navbar-brand-text">
+        <span class="navbar-brand-title">KAFFA</span>
+        <span class="navbar-brand-subtitle">Café Artesanal</span>
+      </span>
+    </a>
+  </div>
+
+  <ul class="navbar-links" id="nav-links">
+    <li><a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Inicio</a></li>
+    <li><a routerLink="/menu" routerLinkActive="active">Menú</a></li>
+    <li><a routerLink="/eventos" routerLinkActive="active">Eventos</a></li>
+    <li><a routerLink="/sobre-nosotros" routerLinkActive="active">Sobre Nosotros</a></li>
+    <li><a routerLink="/contactos" routerLinkActive="active">Contacto</a></li>
+  </ul>
+
+  <div class="navbar-actions">
+    @if (auth.isLoggedIn()) {
+      <a [routerLink]="auth.dashboardRouteForRole()" class="nav-btn nav-btn-solid">Mi Panel</a>
+      <button type="button" class="nav-btn nav-btn-outline" (click)="auth.logout()">Salir</button>
+    } @else {
+      <a routerLink="/registro" class="nav-btn nav-btn-outline">Registrarse</a>
+      <a routerLink="/login" class="nav-btn nav-btn-solid">Iniciar Sesión</a>
+    }
+  </div>
+
+  <div class="sidebar-overlay" [class.open]="menuOpen()" (click)="closeMenu()"></div>
+
+  <aside class="sidebar" [class.open]="menuOpen()">
+    <div class="sidebar-header">
+      <img src="/imagenes/logo_kaffa.jpg" alt="KAFFA" class="sidebar-logo" />
+      <div class="sidebar-header-text">
+        <span class="sidebar-title">KAFFA</span>
+        <span class="sidebar-subtitle">Café Artesanal</span>
+      </div>
+    </div>
+    <div class="sidebar-body">
+      <ul class="sidebar-links">
+        <li><a routerLink="/" (click)="closeMenu()">Inicio</a></li>
+        <li><a routerLink="/menu" (click)="closeMenu()">Menú</a></li>
+        <li><a routerLink="/eventos" (click)="closeMenu()">Eventos</a></li>
+        <li><a routerLink="/sobre-nosotros" (click)="closeMenu()">Sobre Nosotros</a></li>
+        <li><a routerLink="/contactos" (click)="closeMenu()">Contacto</a></li>
+      </ul>
+      <div class="sidebar-divider"></div>
+      <ul class="sidebar-auth">
+        @if (auth.isLoggedIn()) {
+          <li><a [routerLink]="auth.dashboardRouteForRole()" (click)="closeMenu()">Mi Panel</a></li>
+          <li><a href="#" (click)="auth.logout(); closeMenu(); $event.preventDefault()">Salir</a></li>
+        } @else {
+          <li><a routerLink="/login" (click)="closeMenu()">Iniciar Sesión</a></li>
+          <li><a routerLink="/registro" (click)="closeMenu()">Registrarse</a></li>
+        }
+      </ul>
+    </div>
+  </aside>
+</nav>

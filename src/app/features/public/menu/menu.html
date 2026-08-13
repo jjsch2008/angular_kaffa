@@ -1,0 +1,28 @@
+<section class="featured" style="padding-top: 120px">
+  <div class="section-header">
+    <span class="section-tag">Carta</span>
+    <h2>Nuestro Menú</h2>
+    <p>Elige tu favorito. Inicia sesión para pedir.</p>
+  </div>
+
+  <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:30px">
+    <button type="button" class="btn-primary" [style.opacity]="filtro()==='Todos'?1:0.6" (click)="setFiltro('Todos')">Todos</button>
+    @for (c of categorias; track c) {
+      <button type="button" class="btn-primary" [style.opacity]="filtro()===c?1:0.6" (click)="setFiltro(c)">{{ c }}</button>
+    }
+  </div>
+
+  <div class="featured-grid">
+    @for (p of productos(); track p.id) {
+      <div class="product-card">
+        <img class="product-card-image" [src]="p.imagen" [alt]="p.nombre" loading="lazy" />
+        <div class="product-card-body">
+          <h3>{{ p.nombre }}</h3>
+          <p>{{ p.descripcion }}</p>
+          <div class="product-price">{{ p.precio | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
+          <a routerLink="/login" class="btn-primary">Comprar</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>

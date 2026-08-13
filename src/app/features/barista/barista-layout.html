@@ -1,0 +1,107 @@
+<div class="dashboard-shell barista-shell">
+<div class="sidebar-overlay" [class.open]="sidebarOpen()" (click)="sidebarOpen.set(false)"></div>
+
+@if (!turnoActivo()) {
+  <div class="turno-overlay">
+    <div class="turno-overlay-icon"><i class="fa-solid fa-mug-hot"></i></div>
+    <h2>Turno No Activo</h2>
+    <p>{{ turnoMsg() }}</p>
+    <p class="turno-hint">
+      <b>AM</b>: 07:00 a.m – 1:00 p.m<br />
+      <b>PM</b>: 1:00 p.m – 6:00 p.m
+    </p>
+    <div class="turno-actions">
+      <button
+        class="btn-iniciar-turno"
+        type="button"
+        [disabled]="loadingTurno() || !puedeAM()"
+        (click)="iniciarTurno('AM')"
+      >
+        <i class="fa-solid fa-sun"></i>
+        {{ loadingTurno() && puedeAM() ? 'Iniciando...' : 'Iniciar Turno AM' }}
+      </button>
+      <button
+        class="btn-iniciar-turno pm"
+        type="button"
+        [disabled]="loadingTurno() || !puedePM()"
+        (click)="iniciarTurno('PM')"
+      >
+        <i class="fa-solid fa-moon"></i>
+        {{ loadingTurno() && puedePM() ? 'Iniciando...' : 'Iniciar Turno PM' }}
+      </button>
+      <button class="btn-iniciar-turno" type="button" style="background:transparent;border:1px solid rgba(255,255,255,.35)" (click)="refreshTurno()" [disabled]="loadingTurno()">
+        <i class="fa-solid fa-rotate"></i> Actualizar
+      </button>
+      <button class="btn-iniciar-turno pm" type="button" (click)="auth.logout()" style="margin-top:4px">
+        <i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión
+      </button>
+    </div>
+    @if (turnoError()) {
+      <p class="turno-error">{{ turnoError() }}</p>
+    }
+  </div>
+}
+
+<aside class="sidebar" id="sidebar" [class.open]="sidebarOpen()">
+  <div class="sidebar-header">
+    <img src="/imagenes/logo_kaffa.jpg" alt="KAFFA" class="sidebar-logo" />
+    <div class="sidebar-header-text">
+      <span class="sidebar-title">KAFFA</span>
+      <span class="sidebar-subtitle">Panel de Barista</span>
+    </div>
+  </div>
+  <div class="sidebar-body">
+    <nav class="sidebar-links">
+      <a class="sidebar-link" routerLink="/barista" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="sidebarOpen.set(false)"><i class="fa-solid fa-columns"></i> Tablero Pedidos</a>
+      <a class="sidebar-link" routerLink="/barista/inventario" routerLinkActive="active" (click)="sidebarOpen.set(false)"><i class="fa-solid fa-boxes-stacked"></i> Inventario</a>
+      <a class="sidebar-link" routerLink="/barista/chat" routerLinkActive="active" (click)="sidebarOpen.set(false)"><i class="fa-solid fa-comments"></i> Chat Cliente</a>
+      <a class="sidebar-link" routerLink="/barista/caja" routerLinkActive="active" (click)="sidebarOpen.set(false)"><i class="fa-solid fa-cash-register"></i> Cierre de Caja</a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <nav class="sidebar-auth">
+      <a class="sidebar-link" (click)="auth.logout()" style="cursor:pointer"><i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión</a>
+    </nav>
+  </div>
+</aside>
+
+<div class="main-content">
+  <div class="header">
+    <div class="header-title">
+      <div class="menu-toggle" (click)="sidebarOpen.set(!sidebarOpen())"><i class="fa-solid fa-bars"></i></div>
+      <h1><i class="fa-solid fa-mug-hot"></i> Dashboard</h1>
+    </div>
+    <div class="profile-wrap" style="margin-left:auto">
+      <button class="theme-toggle" type="button" (click)="theme.toggle()">
+        <i class="fa-solid" [class.fa-moon]="theme.theme()==='light'" [class.fa-sun]="theme.theme()==='dark'"></i>
+      </button>
+      <div class="profile-trigger" (click)="profileOpen.set(!profileOpen())">
+        <img [src]="avatar" id="profileAvatar" class="profile-avatar" alt="av" />
+        <div class="profile-info">
+          <div class="profile-name">{{ nombre }}</div>
+          <div class="profile-role">Barista · {{ turnoTipo() }}</div>
+        </div>
+        <div class="profile-dropdown" [class.show]="profileOpen()">
+          <div class="dropdown-item" (click)="profileModal.set(true); profileOpen.set(false)"><i class="fa-solid fa-user-pen"></i> Editar Perfil</div>
+          <div class="dropdown-item logout" (click)="auth.logout()"><i class="fa-solid fa-right-from-bracket"></i> Salir</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="content-area barista-content"><router-outlet /></div>
+</div>
+
+@if (profileModal()) {
+  <div class="modal-overlay" style="display:flex" (click)="profileModal.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="profileModal.set(false)">&times;</button>
+      <h2>Mi Perfil</h2>
+      <div class="form-group"><label>Nombre</label><input [(ngModel)]="nombre" name="n" /></div>
+      <div class="form-group"><label>Correo</label><input [(ngModel)]="email" name="e" /></div>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" (click)="profileModal.set(false)">Cancelar</button>
+        <button class="btn-primary" type="button" (click)="saveProfile()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
+</div>

@@ -1,0 +1,89 @@
+<div class="dashboard-shell cliente-shell">
+<div class="sidebar-overlay" [class.open]="sidebarOpen()" (click)="sidebarOpen.set(false)"></div>
+
+<aside class="sidebar" id="sidebar" [class.open]="sidebarOpen()">
+  <div class="sidebar-header">
+    <img src="/imagenes/logo_kaffa.jpg" alt="KAFFA" class="sidebar-logo" />
+    <div class="sidebar-header-text">
+      <span class="sidebar-title">KAFFA</span>
+      <span class="sidebar-subtitle">Cliente</span>
+    </div>
+  </div>
+  <div class="sidebar-body">
+    <nav class="sidebar-links">
+      <a class="sidebar-link" routerLink="/cliente" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="setTitle('Menú')">
+        <i class="fa-solid fa-mug-hot"></i> Menú
+      </a>
+      <a class="sidebar-link" routerLink="/cliente/pedidos" routerLinkActive="active" (click)="setTitle('Mis Pedidos')">
+        <i class="fa-solid fa-list"></i> Mis Pedidos
+      </a>
+      <a class="sidebar-link" routerLink="/cliente/chat" routerLinkActive="active" (click)="setTitle('Chat')">
+        <i class="fa-solid fa-comments"></i> Chat Barista
+      </a>
+    </nav>
+    <div class="sidebar-divider"></div>
+    <nav class="sidebar-auth">
+      <a class="sidebar-link" (click)="auth.logout()" style="cursor:pointer">
+        <i class="fa-solid fa-right-from-bracket"></i> Salir
+      </a>
+    </nav>
+  </div>
+</aside>
+
+<main class="main-content">
+  <header class="header">
+    <div class="header-left" style="display:flex;align-items:center;gap:12px;min-width:0;flex:1">
+      <div class="menu-toggle" (click)="sidebarOpen.set(!sidebarOpen())"><i class="fa-solid fa-bars"></i></div>
+      <h2 class="page-title" style="font-size:18px;margin:0">{{ pageTitle }}</h2>
+    </div>
+    <div class="header-icons">
+      <button class="theme-toggle" type="button" (click)="theme.toggle()" title="Tema">
+        <i class="fa-solid" [class.fa-moon]="theme.theme()==='light'" [class.fa-sun]="theme.theme()==='dark'"></i>
+      </button>
+      <a class="cart-btn" routerLink="/cliente" [queryParams]="{cart:1}" style="text-decoration:none;color:inherit" (click)="cart.openCart.set(true)">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge">{{ cart.count() }}</span>
+      </a>
+      <div class="profile-trigger" (click)="profileOpen.set(!profileOpen())">
+        <img [src]="avatar" class="profile-avatar" alt="avatar" />
+        <i class="fa-solid fa-caret-down" style="font-size:11px;color:var(--text-muted)"></i>
+        <div class="profile-dropdown" [class.show]="profileOpen()">
+          <div class="dropdown-item" (click)="profileModal.set(true); profileOpen.set(false)">
+            <i class="fa-solid fa-user-pen"></i> Editar Perfil
+          </div>
+          <div class="dropdown-item logout" (click)="auth.logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Salir
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="content-area">
+    <router-outlet />
+  </div>
+</main>
+
+@if (profileModal()) {
+  <div class="modal-overlay" style="display:flex" (click)="profileModal.set(false)">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" type="button" (click)="profileModal.set(false)">&times;</button>
+      <h2><i class="fa-solid fa-user-gear"></i> Mi Perfil</h2>
+      <div style="text-align:center;margin-bottom:14px">
+        <img [src]="avatar" class="profile-modal-avatar" alt="preview" />
+        <br />
+        <label class="btn-icon" style="margin-top:6px;cursor:pointer">
+          <i class="fa-solid fa-camera"></i> Foto
+          <input type="file" accept="image/*" hidden (change)="onAvatar($event)" />
+        </label>
+      </div>
+      <div class="form-group"><label>Nombre</label><input [(ngModel)]="nombre" name="n" /></div>
+      <div class="form-group"><label>Correo</label><input [(ngModel)]="email" name="e" /></div>
+      <div class="form-actions">
+        <button class="btn-secondary" type="button" (click)="profileModal.set(false)">Cancelar</button>
+        <button class="btn-primary" type="button" (click)="saveProfile()">Guardar</button>
+      </div>
+    </div>
+  </div>
+}
+</div>

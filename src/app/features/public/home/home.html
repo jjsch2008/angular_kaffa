@@ -1,0 +1,63 @@
+<section class="hero">
+  <div class="hero-grid">
+    <div class="hero-content">
+      <span class="hero-tag">Café de especialidad</span>
+      <h1>El Arte del<br /><span>Buen Café</span></h1>
+      <p>
+        Descubre nuestra selección de granos premium, tostados artesanalmente
+        para ofrecerte una experiencia única en cada taza.
+      </p>
+      <div class="hero-buttons">
+        <a routerLink="/menu" class="hero-btn-primary">Ver Menú</a>
+        <a routerLink="/sobre-nosotros" class="hero-btn-secondary">Conocer más</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <img
+        class="hero-image"
+        src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?q=80&w=800&auto=format&fit=crop"
+        alt="Taza de café artesanal"
+      />
+    </div>
+  </div>
+</section>
+
+<section class="featured">
+  <div class="section-header">
+    <span class="section-tag">Recomendados</span>
+    <h2>Nuestros Favoritos</h2>
+    <p>Los más vendidos de nuestra cafetería.</p>
+  </div>
+  <div class="featured-grid">
+    @for (p of destacados; track p.id) {
+      <div class="product-card">
+        <img class="product-card-image" [src]="p.imagen" [alt]="p.nombre" loading="lazy" />
+        <div class="product-card-body">
+          <h3>{{ p.nombre }}</h3>
+          <p>{{ p.descripcion }}</p>
+          <div class="product-price">{{ p.precio | currency:'COP':'symbol-narrow':'1.0-0' }}</div>
+          <a routerLink="/login" class="btn-primary">Comprar</a>
+        </div>
+      </div>
+    }
+  </div>
+</section>
+
+<section class="about-preview">
+  <div class="about-preview-inner">
+    <img
+      class="about-preview-image"
+      src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800&auto=format&fit=crop"
+      alt="Cafetería KAFFA"
+    />
+    <div class="about-preview-content">
+      <span class="section-tag">Nuestra historia</span>
+      <h2>Pasión por el Café Artesanal</h2>
+      <p>
+        En KAFFA seleccionamos los mejores granos colombianos y los tostamos
+        artesanalmente para resaltar sus notas únicas.
+      </p>
+      <a routerLink="/sobre-nosotros" class="btn-primary">Conoce más</a>
+    </div>
+  </div>
+</section>

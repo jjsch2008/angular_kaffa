@@ -1,0 +1,93 @@
+<div class="content-section active">
+  <div class="turno-indicator">
+    <h2><i class="fa-solid fa-coffee"></i> PEDIDOS</h2>
+    <button class="btn-primary" type="button" (click)="cargar()" style="margin-left:auto"><i class="fa-solid fa-rotate"></i></button>
+  </div>
+  @if (msg()) { <p style="color:var(--danger)">{{ msg() }}</p> }
+
+  <div class="kanban-board">
+    <div class="kanban-column solicitudes">
+      <div class="kanban-column-header">
+        <span><i class="fa-solid fa-inbox"></i> Solicitudes</span>
+        <span class="kanban-column-count">{{ solicitudes().length }}</span>
+      </div>
+      <div class="kanban-column-body">
+        @for (p of solicitudes(); track p.id) {
+          <div class="ticket-card">
+            <div class="ticket-content">
+              <div class="ticket-header">
+                <span class="ticket-id">#{{ p.id }}</span>
+              </div>
+              <div class="ticket-cliente">{{ p.cliente?.nombre || 'Cliente' }}</div>
+              <div class="ticket-items">{{ itemsText(p) }}</div>
+              <div class="ticket-footer">
+                <span class="ticket-total">{{ p.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+            </div>
+            <div class="ticket-actions">
+              <button class="btn-ticket btn-verificar" type="button" (click)="setEstado(p,'en_preparacion')">
+                <i class="fa-solid fa-check"></i> PREPARAR
+              </button>
+              <button class="btn-ticket btn-cancelar" type="button" (click)="cancelar(p)">
+                <i class="fa-solid fa-times"></i>
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p style="padding:12px;opacity:.7;text-align:center">Sin solicitudes</p>
+        }
+      </div>
+    </div>
+
+    <div class="kanban-column preparacion">
+      <div class="kanban-column-header">
+        <span><i class="fa-solid fa-blender"></i> En Preparación</span>
+        <span class="kanban-column-count">{{ preparacion().length }}</span>
+      </div>
+      <div class="kanban-column-body">
+        @for (p of preparacion(); track p.id) {
+          <div class="ticket-card">
+            <div class="ticket-content">
+              <div class="ticket-header"><span class="ticket-id">#{{ p.id }}</span></div>
+              <div class="ticket-cliente">{{ p.cliente?.nombre || 'Cliente' }}</div>
+              <div class="ticket-items">{{ itemsText(p) }}</div>
+              <div class="ticket-footer">
+                <span class="ticket-total">{{ p.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+            </div>
+            <div class="ticket-actions">
+              <button class="btn-ticket btn-entregar" type="button" (click)="setEstado(p,'entregado')">
+                <i class="fa-solid fa-hand-holding"></i> ENTREGAR
+              </button>
+            </div>
+          </div>
+        } @empty {
+          <p style="padding:12px;opacity:.7;text-align:center">Vacío</p>
+        }
+      </div>
+    </div>
+
+    <div class="kanban-column entregados">
+      <div class="kanban-column-header">
+        <span><i class="fa-solid fa-check-circle"></i> Entregados</span>
+        <span class="kanban-column-count">{{ entregados().length }}</span>
+      </div>
+      <div class="kanban-column-body">
+        @for (p of entregados(); track p.id) {
+          <div class="ticket-card">
+            <div class="ticket-content">
+              <div class="ticket-header"><span class="ticket-id">#{{ p.id }}</span></div>
+              <div class="ticket-cliente">{{ p.cliente?.nombre || 'Cliente' }}</div>
+              <div class="ticket-items">{{ itemsText(p) }}</div>
+              <div class="ticket-footer">
+                <span class="ticket-total">{{ p.total | currency:'COP':'symbol-narrow':'1.0-0' }}</span>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <p style="padding:12px;opacity:.7;text-align:center">Sin entregas</p>
+        }
+      </div>
+    </div>
+  </div>
+</div>

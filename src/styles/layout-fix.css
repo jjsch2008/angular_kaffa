@@ -1,0 +1,388 @@
+/* ═══════════════════════════════════════════════════════════
+   KAFFA - Layout profesional (scroll, shells, scoping)
+   No modifica la paleta de colores
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── 1. Neutralizar locks globales legacy de dashboards ── */
+body:not(.dashboard-page) {
+  display: block !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+/* En páginas públicas, los estilos de dashboard-base .sidebar NO deben
+   pelear con el menú móvil del navbar. Se re-aplican solo en shell. */
+
+body:not(.dashboard-page) .app,
+body:not(.dashboard-page) .main-content {
+  display: contents;
+  height: auto;
+  overflow: visible;
+}
+
+/* ── 2. Shell de dashboards ── */
+.dashboard-shell {
+  display: flex !important;
+  width: 100%;
+  height: 100%;
+  min-height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  position: relative;
+  background: var(--bg, #f5f7f5);
+}
+
+body.dashboard-page,
+body.dashboard-page app-root,
+body.dashboard-page app-root > * {
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+/* hosts de layouts */
+app-admin-layout,
+app-barista-layout,
+app-cliente-layout {
+  display: block;
+  height: 100%;
+  max-height: 100dvh;
+  overflow: hidden;
+}
+
+.dashboard-shell > .sidebar {
+  position: relative;
+  flex: 0 0 var(--sidebar-width, 250px);
+  width: var(--sidebar-width, 250px);
+  height: 100% !important;
+  max-height: 100dvh !important;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  z-index: 20;
+}
+
+.dashboard-shell > .sidebar .sidebar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-shell > .main-content,
+.dashboard-shell > .main {
+  flex: 1 1 auto !important;
+  min-width: 0;
+  min-height: 0;
+  height: 100% !important;
+  max-height: 100dvh;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  position: relative;
+  width: auto !important;
+}
+
+.dashboard-shell .content,
+.dashboard-shell .content-area,
+.dashboard-shell .barista-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+
+.dashboard-shell .content-area,
+.dashboard-shell .barista-content {
+  padding: 20px 24px 40px;
+}
+
+.dashboard-shell .content {
+  padding: 24px 28px 40px;
+}
+
+/* Secciones barista siempre visibles en Angular */
+.dashboard-shell .content-section,
+.dashboard-shell .content-section.active {
+  display: block !important;
+  height: auto !important;
+  min-height: auto !important;
+  overflow: visible !important;
+  padding: 0 !important;
+  animation: none !important;
+}
+
+/* Header fijo arriba del área principal */
+.dashboard-shell > .main-content > .header,
+.dashboard-shell > .main > .topbar,
+.dashboard-shell > .main-content > .topbar {
+  flex-shrink: 0 !important;
+  z-index: 30;
+}
+
+/* Kanban usable */
+.dashboard-shell .kanban-board {
+  height: clamp(420px, calc(100dvh - 220px), 900px) !important;
+  min-height: 420px;
+}
+
+/* Chats */
+.dashboard-shell .chat-layout,
+.dashboard-shell .chat-container {
+  height: clamp(420px, calc(100dvh - 180px), 720px) !important;
+  max-height: none !important;
+}
+
+/* Tablas */
+.dashboard-shell .tbl-wrap,
+.dashboard-shell .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Grid productos cliente */
+.dashboard-shell .grid-products {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 16px;
+  width: 100%;
+  padding-bottom: 16px;
+}
+
+/* Componentes de ruta */
+.dashboard-shell router-outlet + *,
+app-barista-pedidos,
+app-barista-inventario,
+app-barista-chat,
+app-barista-caja,
+app-cliente-menu,
+app-cliente-pedidos,
+app-cliente-chat,
+app-admin-home,
+app-admin-pedidos,
+app-admin-productos,
+app-admin-usuarios,
+app-admin-inventario,
+app-admin-reportes {
+  display: block;
+  width: 100%;
+}
+
+/* Overlay sidebar */
+.dashboard-shell > .sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1090;
+}
+
+.dashboard-shell > .sidebar-overlay.open,
+.dashboard-shell > .sidebar-overlay.active {
+  display: block;
+}
+
+/* Modales */
+body.dashboard-page .modal-overlay,
+.dashboard-shell .modal-overlay,
+.modal-overlay.open {
+  z-index: 4000 !important;
+}
+
+.modal-overlay[style*="display: flex"],
+.modal-overlay.open {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 24px 12px;
+  align-items: flex-start;
+}
+
+.modal-overlay .modal-content {
+  margin: auto;
+  max-height: min(92dvh, 920px);
+  overflow-y: auto;
+}
+
+/* Turno overlay */
+.turno-overlay {
+  z-index: 3000 !important;
+}
+
+/* Profile dropdown */
+.profile-wrap,
+.profile-trigger {
+  position: relative;
+}
+
+.profile-dropdown.show {
+  z-index: 200;
+}
+
+/* ── Responsive dashboards ── */
+@media (max-width: 900px) {
+  .dashboard-shell > .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0;
+    bottom: 0;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    transform: translateX(-105%);
+    transition: transform 0.25s ease;
+    box-shadow: 4px 0 30px rgba(0, 0, 0, 0.25);
+    z-index: 1100 !important;
+  }
+
+  .dashboard-shell > .sidebar.open,
+  .dashboard-shell > .sidebar.active {
+    transform: translateX(0);
+  }
+
+  .dashboard-shell .menu-toggle,
+  .dashboard-shell .sidebar-toggle {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dashboard-shell .kanban-board {
+    grid-template-columns: 1fr !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .dashboard-shell .kanban-column {
+    min-height: 260px;
+    max-height: 420px;
+  }
+
+  .dashboard-shell .content-area,
+  .dashboard-shell .barista-content,
+  .dashboard-shell .content {
+    padding: 16px 14px 32px !important;
+  }
+}
+
+@media (max-width: 576px) {
+  .dashboard-shell .grid-products {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .dashboard-shell .header,
+  .dashboard-shell .topbar {
+    padding-left: 12px !important;
+    padding-right: 12px !important;
+  }
+}
+
+/* ── Público ── */
+.public-layout-host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.public-main {
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+#main-footer {
+  margin-top: auto;
+  flex-shrink: 0;
+}
+
+/* Login */
+body.login-page .container,
+body.login-page .container_dos {
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+body.login-page .login-box {
+  margin: auto;
+  width: 100%;
+}
+
+/* ── Pulido menú cliente ── */
+.dashboard-shell .product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.dashboard-shell .product-card img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  max-height: 160px;
+  object-fit: cover;
+}
+
+.dashboard-shell .product-card .btn,
+.dashboard-shell .product-card button.btn {
+  margin-top: auto;
+}
+
+/* Header cliente: título no se desborda */
+.dashboard-shell .header .page-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin: 0 12px;
+}
+
+.dashboard-shell .header {
+  gap: 8px;
+}
+
+/* Evitar que el main público se coma el footer */
+.public-layout-host app-footer,
+.public-layout-host #main-footer {
+  flex-shrink: 0;
+}
+
+/* Navbar público: el sidebar del menú hamburguesa no hereda height 100% del dashboard */
+body:not(.dashboard-page) .navbar .sidebar {
+  height: 100vh !important;
+  max-height: 100vh !important;
+}
+
+/* Asegurar scroll en html cuando no es dashboard */
+html:has(body:not(.dashboard-page)) {
+  overflow-y: auto;
+  height: auto;
+}
+
+/* Navbar público: no mostrar recuadro/sidebar cerrado en desktop */
+body:not(.dashboard-page) .navbar > .sidebar:not(.open),
+body:not(.dashboard-page) .navbar > .sidebar-overlay:not(.open) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+body:not(.dashboard-page) .navbar > .sidebar.open {
+  display: flex !important;
+  visibility: visible !important;
+}
+
+body:not(.dashboard-page) .hero-badge {
+  display: none !important;
+}
